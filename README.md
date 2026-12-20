@@ -63,6 +63,8 @@ flowchart TD
 
 **À retenir :** cette version montre rapidement le fonctionnement d’une JSP, mais elle mélange la logique de traitement et l’affichage dans un seul fichier. Elle est donc moins facile à maintenir lorsque l’application grandit.
 
+![Capture d’écran de la version JSP](screenshots/jsp.png)
+
 ## 2. Version Servlet : `servlet-crud`
 
 Une servlet est une classe Java exécutée par le conteneur Web. Elle reçoit les requêtes HTTP et construit la réponse. Ici, `StudentServlet` est associée au chemin `/students` grâce à `@WebServlet("/students")`.
@@ -83,6 +85,8 @@ flowchart TD
 ```
 
 **À retenir :** le traitement est placé dans une classe Java, ce qui facilite la gestion des méthodes HTTP et des erreurs. Mais la servlet construit encore le HTML elle-même, ce qui rend la présentation et le code Java étroitement liés.
+
+![Capture d’écran de la version Servlet](screenshots/servlet.png)
 
 ## 3. Version MVC : `mvc-dashboard`
 
@@ -109,6 +113,8 @@ flowchart TD
 
 **À retenir :** MVC sépare mieux les responsabilités : la servlet décide quoi faire, le DAO gère les données et les JSP présentent le résultat. Cette structure est plus simple à faire évoluer et à relire. C’est la version la plus organisée des trois exemples.
 
+![Capture d’écran du tableau de bord MVC](screenshots/mvc.png)
+
 ## Comparaison rapide
 
 | Version | Traitement des requêtes | Génération de l’interface | Organisation montrée |
@@ -125,3 +131,10 @@ flowchart TD
 - **Supprimer :** appeler l’action de suppression avec l’identifiant. Le DAO exécute un `DELETE`.
 
 Dans les trois versions, une redirection après l’enregistrement ou la suppression ramène à la liste et évite généralement de renvoyer le même formulaire lors d’un rafraîchissement.
+
+## Capture de la base de données
+
+Cette capture montre la table `students` dans phpMyAdmin avec les étudiants enregistrés.
+
+![Capture d’écran de la table des étudiants dans phpMyAdmin](screenshots/database.png)
+
