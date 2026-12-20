@@ -1,4 +1,4 @@
-<%@ page import="ma.school.dao.*,java.util.*,java.sql.Date" %>
+<%@ page import="ma.school.dao.Student,ma.school.dao.StudentDao,java.util.List,java.sql.Date" %>
 <%!
   private String esc(String s) {
     if (s == null) return "";
@@ -25,10 +25,16 @@
 
   try {
     if ("POST".equalsIgnoreCase(request.getMethod())) {
+      String firstName = request.getParameter("firstName");
+      String lastName = request.getParameter("lastName");
+      String birthDate = request.getParameter("birthDate");
+      if (firstName == null || firstName.trim().isEmpty()
+          || lastName == null || lastName.trim().isEmpty()
+          || birthDate == null || birthDate.isEmpty()) {
+        throw new IllegalArgumentException("All fields are required.");
+      }
       Student s = new Student(
-          request.getParameter("firstName").trim(),
-          request.getParameter("lastName").trim(),
-          Date.valueOf(request.getParameter("birthDate"))
+          firstName.trim(), lastName.trim(), Date.valueOf(birthDate)
       );
       int id = number(request.getParameter("id"));
       if (id > 0) s.setId(id);
@@ -50,10 +56,10 @@
   Student editing = null;
   if ("edit".equals(request.getParameter("action"))) {
     int id = number(request.getParameter("id"));
-    if (id > 0) editing = dao.find(id);
+      if (id > 0) editing = dao.findById(id);
   }
 
-  List<Student> students = dao.all();
+  List<Student> students = dao.findAll();
 %>
 <!doctype html>
 <html>

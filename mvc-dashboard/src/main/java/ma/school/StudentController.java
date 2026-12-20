@@ -1,53 +1,82 @@
 package ma.school;
 
-import ma.school.dao.*;
-import jakarta.servlet.*;
+import ma.school.dao.Student;
+import ma.school.dao.StudentDao;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Date;
 
 @WebServlet("/students")
 public class StudentController extends HttpServlet {
     private static final long serialVersionUID = 1L;
-	private final StudentDao dao = new StudentDao();
+    private final StudentDao studentDao = new StudentDao();
 
-    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         try {
-            String action = req.getParameter("action");
+            String action = request.getParameter("action");
             if ("delete".equals(action)) {
-                dao.delete(Integer.parseInt(req.getParameter("id")));
-                res.sendRedirect(req.getContextPath() + "/students");
+                int id = readId(request.getParameter("id"));
+                if (id > 0) {
+                    studentDao.delete(id);
+                }
+                response.sendRedirect(request.getContextPath() + "/students");
                 return;
             }
             if ("edit".equals(action)) {
-                req.setAttribute("student", dao.find(Integer.parseInt(req.getParameter("id"))));
-                req.getRequestDispatcher("/WEB-INF/views/student-form.jsp").forward(req, res);
+                int id = readId(request.getParameter("id"));
+                request.setAttribute("student", studentDao.findById(id));
+                request.getRequestDispatcher("/WEB-INF/views/student-form.jsp").forward(request, response);
                 return;
             }
             if ("new".equals(action)) {
-                req.getRequestDispatcher("/WEB-INF/views/student-form.jsp").forward(req, res);
+                request.getRequestDispatcher("/WEB-INF/views/student-form.jsp").forward(request, response);
                 return;
             }
-            req.setAttribute("students", dao.all());
-            req.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(req, res);
+            request.setAttribute("students", studentDao.findAll());
+            request.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(request, response);
         } catch (Exception e) {
             throw new ServletException("Unable to load student data", e);
         }
     }
 
-    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
         try {
-            Student s = new Student(req.getParameter("firstName").trim(), req.getParameter("lastName").trim(),
-                    Date.valueOf(req.getParameter("birthDate")));
-            String id = req.getParameter("id");
-            if (id != null && !id.isEmpty())
-                s.setId(Integer.parseInt(id));
-            dao.save(s);
-            res.sendRedirect(req.getContextPath() + "/students");
-        } catch (Exception e) {
-            throw new ServletException("Unable to save student. Check the submitted values and database.", e);
+            String firstName = request.getParameter("firstName");
+            String lastName = request.getParameter("lastName");
+            String birthDate = request.getParameter("birthDate");
+            if (isBlank(firstName) || isBlank(lastName) || isBlank(birthDate)) {
+                throw new IllegalArgumentException("All fields are required.");
+            }
+            Student student = new Student(firstName.trim(), lastName.trim(), Date.valueOf(birthDate));
+            int id = readId(request.getParameter("id"));
+            if (id > 0) {
+                student.setId(id);
+            }
+            studentDao.save(student);
+            response.sendRedirect(request.getContextPath() + "/students");
+        } catch (IllegalArgumentException error) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Please enter valid student details.");
+        } catch (Exception error) {
+            throw new ServletException("Unable to save student. Check the database connection.", error);
         }
+    }
+
+    private int readId(String value) {
+        try {
+            return Integer.parseInt(value);
+        } catch (Exception error) {
+            return 0;
+        }
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }
